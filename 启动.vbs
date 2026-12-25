@@ -1,17 +1,18 @@
-' ï¿½ï¿½ï¿½ï¿½.vbs ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ÒµÄ¹ï¿½ï¿½ï¿½Ì¨ï¿½ï¿½
+' Æô¶¯.vbs ¡ª¡ª Æô¶¯¡¸ÎÒµÄ¹¤×÷Ì¨¡¹
 Option Explicit
 Dim fso, sh, root, shellDir, engineData, electron, env
 Set fso = CreateObject("Scripting.FileSystemObject")
 Set sh = CreateObject("WScript.Shell")
 root = fso.GetParentFolderName(WScript.ScriptFullName)
-shellDir = root & "\ï¿½ï¿½ï¿½"
-engineData = root & "\ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½\.dsh"
+shellDir = root & "\Íâ¿Ç"
+engineData = root & "\ÒýÇæÊý¾Ý\.dsh"
 If Not fso.FolderExists(engineData) Then fso.CreateFolder engineData
 Set env = sh.Environment("PROCESS")
-' È·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ì¨ï¿½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½ï¿½Òµï¿½ GitHub CLI / GitLab CLI
+' È·±£¹¤×÷Ì¨Æô¶¯Ê±ÄÜÕÒµ½ GitHub CLI / GitLab CLI
 env("PATH") = "C:\Program Files\GitHub CLI;" & env("LOCALAPPDATA") & "\Programs\glab;" & env("PATH")
 env("DSH_PORT") = "3083"
-env("DSH_NODE") = root & "\ï¿½ï¿½ï¿½\node24\node.exe"
+' ×Ô´ø Node ÓÅÏÈ£»²Ö¿âÎ´´ø node24 Ê±ÓÃÏµÍ³°²×°µÄ Node 24.22.3+
+If fso.FileExists(root & "\Íâ¿Ç\node24\node.exe") Then env("DSH_NODE") = root & "\Íâ¿Ç\node24\node.exe"
 On Error Resume Next
 env.Remove "ELECTRON_RUN_AS_NODE"
 On Error GoTo 0
@@ -22,6 +23,6 @@ If fso.FileExists(electron) Then
   sh.CurrentDirectory = shellDir
   sh.Run """" & electron & """ .", 1, False
 Else
-  MsgBox "ï¿½ï¿½Ã»×°ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ Ä¿Â¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ npm install" & vbCrLf & shellDir, 48, "ï¿½ÒµÄ¹ï¿½ï¿½ï¿½Ì¨"
+  MsgBox "»¹Ã»×°ÒÀÀµ£ºÏÈÔÚ Íâ¿Ç Ä¿Â¼ÀïÔËÐÐ npm install" & vbCrLf & shellDir, 48, "ÎÒµÄ¹¤×÷Ì¨"
 End If
 
