@@ -1,0 +1,60 @@
+{
+  "version": 2,
+  "note": "场景级模型路由（T-20261211-139 · P1）。改这个文件后重启外壳即生效；apply 时读取。resolvedBy: default=没配/配坏回退默认，L1=按场景表命中。2026-12-13 22:2x 修：原表全部指向 qwen-token-plan-cn/deepseek-v4.1-flash，但该 provider 已从 profiles/web/cordis.patch.yml 删除、凭证里也没有 QWEN_TOKEN_PLAN_CN_API_KEY ⇒ 从 12-12 04:57Z 起每次开场景都 failed。现改为账户路由 deepseek-account/deepseek-flash，逐场景只保留 reasoningEffort 差异。",
+  "default": {
+    "provider": "deepseek-account",
+    "model": "deepseek-flash",
+    "reasoningEffort": "high"
+  },
+  "scenes": {
+    "论文写作": {
+      "provider": "deepseek-account",
+      "model": "deepseek-flash",
+      "reasoningEffort": "high",
+      "dailyStrongQuota": null,
+      "degradeTo": null
+    },
+    "剪辑": {
+      "provider": "deepseek-account",
+      "model": "deepseek-flash",
+      "reasoningEffort": "low",
+      "dailyStrongQuota": null,
+      "degradeTo": null
+    },
+    "B站": {
+      "provider": "deepseek-account",
+      "model": "deepseek-flash",
+      "reasoningEffort": "low",
+      "dailyStrongQuota": null,
+      "degradeTo": null
+    },
+    "命令": {
+      "provider": "deepseek-account",
+      "model": "deepseek-flash",
+      "reasoningEffort": "low",
+      "dailyStrongQuota": null,
+      "degradeTo": null
+    },
+    "自我复盘": {
+      "provider": "deepseek-account",
+      "model": "deepseek-flash",
+      "reasoningEffort": "high",
+      "dailyStrongQuota": null,
+      "degradeTo": null
+    },
+    "本地电脑": {
+      "provider": "deepseek-account",
+      "model": "deepseek-flash",
+      "reasoningEffort": "low",
+      "dailyStrongQuota": null,
+      "degradeTo": null
+    },
+    "工作区": {
+      "provider": "deepseek-account",
+      "model": "deepseek-flash",
+      "reasoningEffort": "low",
+      "dailyStrongQuota": null,
+      "degradeTo": null
+    }
+  }
+}

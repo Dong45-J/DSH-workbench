@@ -1,0 +1,47 @@
+{
+  "id": "paper-writing",
+  "name": "论文写作",
+  "description": "论文写作：左边大预览 + 右上「知识库」都指向**本场景自己的库**（盘上真实目录 工作台\\论文写作，只读预览）；右下的 AI·论文写作 绑定「论文写作」会话。方法入口见 场景记忆\\_共享记忆\\论文写作\\00-方法地图.md。",
+  "layout": "grid",
+  "theme": "dark",
+  "panels": [
+    {
+      "id": "pw-doc",
+      "title": "笔记预览",
+      "sub": "论文写作·我的库（只读）：点右上的文件即在此预览；方法笔记仍在 自我复盘\\学习笔记（只读引用）",
+      "type": "review-doc",
+      "col": 1,
+      "row": 1,
+      "w": 3,
+      "h": 5,
+      "root": "<工作台>\\论文写作"
+    },
+    {
+      "id": "pw-files",
+      "title": "我的库",
+      "sub": "论文写作\\",
+      "type": "review-files",
+      "col": 4,
+      "row": 1,
+      "w": 1,
+      "h": 3,
+      "root": "<工作台>\\论文写作"
+    },
+    {
+      "id": "pw-ai",
+      "title": "AI·论文写作",
+      "type": "harness",
+      "sessionTitle": "论文写作",
+      "sessionId": "",
+      "pinTarget": [
+        "论文写作"
+      ],
+      "col": 4,
+      "row": 4,
+      "w": 1,
+      "h": 2,
+      "agentPreset": "scene-paper-writing"
+    }
+  ],
+  "first": false
+}

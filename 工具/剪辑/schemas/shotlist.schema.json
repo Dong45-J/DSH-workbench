@@ -1,0 +1,44 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "shotlist.schema.json",
+  "title": "P2 分镜 · shotlist.json",
+  "description": "剪辑场景 P2 阶段产物：分镜表。每镜头 1 行，时长合计须等于 project.target_duration_sec ±5%；image_prompt 必含 characters_in_shot 对应资产 visual_anchor 原文（P3 就位后校验）。",
+  "type": "object",
+  "required": ["shots"],
+  "additionalProperties": true,
+  "properties": {
+    "screenplay": { "type": "string", "description": "可选：剧本正文 markdown（对齐 AIGC_seedance 02_screenplay）" },
+    "shots": {
+      "type": "array", "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": ["shot_id", "scene_id", "beat_id", "duration", "shot_size", "angle", "move", "subject", "action", "dialogue", "subtitle", "env", "lighting", "mood", "transition_in", "transition_out", "sfx", "bgm", "characters_in_shot", "location_id", "image_prompt", "negative_prompt", "continuity_notes"],
+        "properties": {
+          "shot_id": { "type": "string", "pattern": "^S[0-9]{2,3}$", "description": "镜头 ID，从 S01 起" },
+          "scene_id": { "type": "string", "pattern": "^SC[0-9]{2}$", "description": "场次 ID，从 SC01 起" },
+          "beat_id": { "type": "string", "pattern": "^B[0-9]{2}$", "description": "必须存在于 story.plot_beats" },
+          "duration": { "type": "number", "exclusiveMinimum": 0, "description": "秒" },
+          "shot_size": { "type": "string", "description": "景别：特写/近景/中景/全景" },
+          "angle": { "type": "string", "description": "机位角度：平视/俯拍/仰拍/过肩" },
+          "move": { "type": "string", "description": "运镜：固定/推/拉/摇/移/跟" },
+          "subject": { "type": "string" },
+          "action": { "type": "string" },
+          "dialogue": { "type": "string", "description": "台词原文；无台词写空串" },
+          "subtitle": { "type": "string", "description": "屏幕字幕文本（为空表示该镜头无字幕）" },
+          "env": { "type": "string" },
+          "lighting": { "type": "string" },
+          "mood": { "type": "string" },
+          "transition_in": { "type": "string" },
+          "transition_out": { "type": "string" },
+          "sfx": { "type": "string" },
+          "bgm": { "type": "string" },
+          "characters_in_shot": { "type": "array", "items": { "type": "string" }, "description": "角色 ID（C01）或资产 ID" },
+          "location_id": { "type": "string", "pattern": "^LOC_[A-Za-z0-9]+$", "description": "场景资产 ID（LOC_L01）" },
+          "image_prompt": { "type": "string", "minLength": 1, "description": "出图 prompt；有角色时必含其 visual_anchor 原文" },
+          "negative_prompt": { "type": "string" },
+          "continuity_notes": { "type": "string", "description": "接戏注意（服装/光线/道具连贯）" }
+        }
+      }
+    }
+  }
+}

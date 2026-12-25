@@ -1,0 +1,63 @@
+{
+  "id": "video",
+  "name": "剪辑",
+  "description": "剪辑：把素材剪成片（选材 → 时间线 → 字幕 → 导出 → 成片归档）。左预览、右上素材树、下时间线分镜、最右 AI·剪辑。面板直接读写盘上真实目录「剪辑库\\」（视频素材 / 视频工作流 / 成品库 / 脚本 / 记录），不进复盘镜像。外观由「命令」设计。",
+  "layout": "grid",
+  "theme": "dark",
+  "cols": 4,
+  "panels": [
+    {
+      "id": "vd-preview",
+      "title": "预览",
+      "sub": "素材树点文件 → 这里内嵌看（视频/音频/图片/字幕/PDF；要改才用「🖥 系统打开」）",
+      "type": "review-doc",
+      "scenario": "video",
+      "root": "<工作台>/剪辑库",
+      "col": 1,
+      "row": 1,
+      "w": 2,
+      "h": 3
+    },
+    {
+      "id": "vd-files",
+      "title": "素材树",
+      "sub": "剪辑库：视频素材 / 视频工作流 / 成品库 / 脚本 / 记录 · 单击=预览，双击=系统打开",
+      "type": "review-files",
+      "scenario": "video",
+      "root": "<工作台>/剪辑库",
+      "col": 3,
+      "row": 1,
+      "w": 1,
+      "h": 3
+    },
+    {
+      "id": "vd-workflow",
+      "title": "剪辑工作流",
+      "sub": "项目 / 阶段车 / 分镜检查表 / 资产卡 / 时间线预演 / 导出 —— 只读工程 JSON，写操作全走 剪辑.mjs",
+      "type": "film",
+      "scenario": "video",
+      "root": "<工作台>/剪辑库/视频工作流",
+      "col": 1,
+      "row": 4,
+      "w": 3,
+      "h": 3
+    },
+    {
+      "id": "vd-ai",
+      "title": "AI·剪辑",
+      "sub": "素材 / 剪辑 / 字幕 / 导出",
+      "type": "harness",
+      "sessionTitle": "剪辑",
+      "sessionId": "",
+      "pinTarget": [
+        "剪辑"
+      ],
+      "col": 4,
+      "row": 1,
+      "w": 1,
+      "h": 6,
+      "agentPreset": "scene-video"
+    }
+  ],
+  "first": false
+}

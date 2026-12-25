@@ -1,0 +1,37 @@
+{
+  "id": "command",
+  "name": "命令",
+  "description": "命令：左边 = 记忆神经元视图（节点 = 记忆区域 / 场景 / 技能 / 项目 / 共享文档，连线 = 关系与跨场景依赖；可拖拽旋转、滚轮缩放、搜索、点节点看详情，失效标红）；右边 = 内置 AI 会话「命令」。派单台与决策台已移到「调度台」场景。数据只读自 引擎\\场景记忆\\_共享记忆 与 引擎\\.dsh\\skills。",
+  "layout": "grid",
+  "theme": "dark",
+  "cols": 3,
+  "panels": [
+    {
+      "id": "cmd-neuron",
+      "title": "记忆神经元 · v12",
+      "sub": "中枢 + 6 场景 · 事件驱动脉冲（只读，不改任何文件）",
+      "type": "neuron12",
+      "col": 1,
+      "row": 1,
+      "w": 2,
+      "h": 5
+    },
+    {
+      "id": "cmd-chat",
+      "title": "AI·命令",
+      "sub": "",
+      "type": "harness",
+      "col": 3,
+      "row": 1,
+      "w": 1,
+      "h": 5,
+      "sessionTitle": "命令",
+      "sessionId": "",
+      "pinTarget": [
+        "命令"
+      ],
+      "agentPreset": "scene-command"
+    }
+  ],
+  "first": true
+}

@@ -1,0 +1,526 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://dsh-workbench.local/schemas/audio.schema.json",
+  "title": "剪辑 · 音频契约 audio.yaml",
+  "description": "四轨（DX对白 / SFX音效 / MX音乐 / AMB环境）+ 配音表 + 音效表 + BGM 卡点/ducking + 交付响度。由 工具\\剪辑\\音频.mjs 检查，供 剪辑.mjs 出混音命令。",
+  "type": "object",
+  "required": [
+    "project",
+    "version",
+    "duration_sec",
+    "tracks",
+    "loudness"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "project": {
+      "type": "string",
+      "minLength": 1,
+      "description": "项目 slug，必须与目录名一致"
+    },
+    "version": {
+      "type": "integer",
+      "const": 1
+    },
+    "fps": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 120,
+      "default": 30,
+      "description": "音效帧对齐用；误差 ≤2 帧"
+    },
+    "duration_sec": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "片子总时长（秒）"
+    },
+    "note": {
+      "type": "string",
+      "description": "人工备注；占位/示例素材必须在这里写明"
+    },
+    "tracks": {
+      "type": "object",
+      "description": "固定四轨，键名只能是 DX/SFX/MX/AMB",
+      "required": [
+        "DX",
+        "SFX",
+        "MX",
+        "AMB"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "DX": {
+          "$ref": "#/definitions/track"
+        },
+        "SFX": {
+          "$ref": "#/definitions/track"
+        },
+        "MX": {
+          "$ref": "#/definitions/track"
+        },
+        "AMB": {
+          "$ref": "#/definitions/track"
+        }
+      }
+    },
+    "voice": {
+      "type": "array",
+      "description": "配音/台词，一句一文件 VO-<镜号>-<句号>.<ext>",
+      "items": {
+        "type": "object",
+        "required": [
+          "shot",
+          "line",
+          "kind",
+          "text",
+          "file",
+          "start_sec",
+          "duration_sec"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "shot": {
+            "type": "string",
+            "pattern": "^[A-Z][0-9]{2}$"
+          },
+          "line": {
+            "type": "string",
+            "pattern": "^[0-9]{2}$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "dialogue",
+              "narration"
+            ]
+          },
+          "character": {
+            "type": "string"
+          },
+          "voice": {
+            "type": "string",
+            "description": "TTS 音色标识，如 zh-CN-Huihui"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "file": {
+            "type": "string",
+            "minLength": 1
+          },
+          "start_sec": {
+            "type": "number",
+            "minimum": 0
+          },
+          "duration_sec": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "gain_db": {
+            "type": "number",
+            "minimum": -24,
+            "maximum": 12,
+            "default": 0
+          }
+        }
+      }
+    },
+    "sfx": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "shot",
+          "asset",
+          "at_sec"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "shot": {
+            "type": "string",
+            "pattern": "^[A-Z][0-9]{2}$"
+          },
+          "asset": {
+            "type": "string",
+            "minLength": 1
+          },
+          "at_sec": {
+            "type": "number",
+            "minimum": 0
+          },
+          "offset_frames": {
+            "type": "integer",
+            "minimum": -2,
+            "maximum": 2,
+            "default": 0,
+            "description": "负=提前进（转场音 2~3 帧），正=延后；绝对值 >2 帧判错"
+          },
+          "gain_db": {
+            "type": "number",
+            "minimum": -30,
+            "maximum": 12,
+            "default": -6
+          }
+        }
+      }
+    },
+    "bgm": {
+      "type": "object",
+      "required": [
+        "file",
+        "bpm"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "file": {
+          "type": "string",
+          "minLength": 1
+        },
+        "bpm": {
+          "type": "number",
+          "minimum": 50,
+          "maximum": 200
+        },
+        "section": {
+          "type": "string",
+          "description": "intro/verse/build/drop/outro"
+        },
+        "start_sec": {
+          "type": "number",
+          "minimum": 0,
+          "default": 0
+        },
+        "end_sec": {
+          "type": "number",
+          "minimum": 0
+        },
+        "gain_db": {
+          "type": "number",
+          "minimum": -40,
+          "maximum": 12,
+          "default": -12
+        },
+        "duck": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "mode": {
+              "type": "string",
+              "enum": [
+                "sidechain",
+                "volume"
+              ],
+              "default": "sidechain"
+            },
+            "threshold_db": {
+              "type": "number",
+              "minimum": -40,
+              "maximum": -5,
+              "default": -18
+            },
+            "ratio": {
+              "type": "number",
+              "minimum": 1.5,
+              "maximum": 10,
+              "default": 3
+            },
+            "attack_ms": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 30,
+              "default": 10
+            },
+            "release_ms": {
+              "type": "number",
+              "minimum": 50,
+              "maximum": 600,
+              "default": 200
+            },
+            "drop_db": {
+              "type": "number",
+              "minimum": 3,
+              "maximum": 15,
+              "default": 8,
+              "description": "volume 模式：人声段降多少 dB（6–9 为宜）"
+            }
+          }
+        },
+        "segments": {
+          "type": "array",
+          "description": "分段包络（音量模式/收尾渐弱都用它）",
+          "items": {
+            "type": "object",
+            "required": [
+              "start_sec",
+              "end_sec"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "start_sec": {
+                "type": "number",
+                "minimum": 0
+              },
+              "end_sec": {
+                "type": "number",
+                "minimum": 0
+              },
+              "gain_db": {
+                "type": "number",
+                "minimum": -40,
+                "maximum": 12
+              },
+              "fade_in_sec": {
+                "type": "number",
+                "minimum": 0
+              },
+              "fade_out_sec": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "amb": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "file",
+          "start_sec",
+          "end_sec"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "file": {
+            "type": "string",
+            "minLength": 1
+          },
+          "start_sec": {
+            "type": "number",
+            "minimum": 0
+          },
+          "end_sec": {
+            "type": "number",
+            "minimum": 0
+          },
+          "gain_db": {
+            "type": "number",
+            "minimum": -40,
+            "maximum": 6,
+            "default": -18
+          }
+        }
+      }
+    },
+    "loudness": {
+      "type": "object",
+      "required": [
+        "target_lufs",
+        "true_peak_db"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "target_lufs": {
+          "type": "number",
+          "minimum": -20,
+          "maximum": -8,
+          "default": -14
+        },
+        "true_peak_db": {
+          "type": "number",
+          "minimum": -3,
+          "maximum": 0,
+          "default": -1
+        },
+        "lra": {
+          "type": "number",
+          "minimum": 5,
+          "maximum": 20,
+          "default": 11
+        },
+        "tolerance_lu": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 2,
+          "default": 1
+        }
+      }
+    },
+    "order": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "description": "顺序铁律：配音定稿 → 口型 → 配乐卡点（反了必返工）",
+      "items": {
+        "type": "string",
+        "enum": [
+          "配音定稿",
+          "口型",
+          "配乐卡点"
+        ]
+      }
+    },
+    "lipsync": {
+      "type": "array",
+      "description": "口型（只对特写/中景做）；out 比 audio 旧 → 检查报「配音已改，口型过期」",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "shot",
+          "src",
+          "audio",
+          "tool",
+          "out"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "shot": {
+            "type": "string",
+            "pattern": "^[A-Z][0-9]{2}$"
+          },
+          "src": {
+            "type": "string",
+            "description": "定稿 take 视频（相对剪辑库或绝对路径）"
+          },
+          "audio": {
+            "type": "string",
+            "description": "配音定稿文件，必须在 voice[] 里"
+          },
+          "tool": {
+            "type": "string",
+            "enum": [
+              "latentsync-1.5",
+              "latentsync-1.6"
+            ]
+          },
+          "guidance": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 3,
+            "description": "抖动时先降 guidance，别加 steps"
+          },
+          "steps": {
+            "type": "integer",
+            "minimum": 20,
+            "maximum": 50
+          },
+          "sync_conf": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "SyncNet confidence，≥3 合格；未跑填 null"
+          },
+          "out": {
+            "type": "string",
+            "description": "口型成片输出路径"
+          }
+        }
+      }
+    },
+    "music": {
+      "type": "array",
+      "description": "配乐：ace-step 生成或曲库；AI 生成必须在 license 披露",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "id",
+          "source",
+          "bpm",
+          "sections",
+          "license"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "ace-step",
+              "曲库"
+            ]
+          },
+          "prompt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "source=ace-step 时必填"
+          },
+          "bpm": {
+            "type": "number",
+            "minimum": 50,
+            "maximum": 200
+          },
+          "sections": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": true,
+              "required": [
+                "name",
+                "start_sec",
+                "end_sec"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "start_sec": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "end_sec": {
+                  "type": "number"
+                }
+              }
+            }
+          },
+          "license": {
+            "type": "string"
+          },
+          "file": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "track": {
+      "type": "object",
+      "required": [
+        "label"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "gain_db": {
+          "type": "number",
+          "minimum": -30,
+          "maximum": 12,
+          "default": 0
+        },
+        "mute": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    }
+  }
+}

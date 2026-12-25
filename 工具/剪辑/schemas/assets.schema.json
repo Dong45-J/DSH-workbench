@@ -1,0 +1,60 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "assets.schema.json",
+  "title": "P3 资产 · assets.json",
+  "description": "剪辑场景 P3 阶段产物：角色/场景/道具卡 + 镜头资产映射。后置步骤只能通过 asset_id 引用资产，禁止重新描述角色（防人物漂移）。visual_anchor 必须逐字出现在 P2 image_prompt 与 P4 prompt 里。",
+  "type": "object",
+  "required": ["characters", "locations", "props", "shot_asset_map"],
+  "additionalProperties": true,
+  "properties": {
+    "characters": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "visual_anchor", "consistency_prompt", "negative_prompt", "reference_images_needed"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^C[0-9]{2}$", "description": "与 story.characters 的 id 一致" },
+          "visual_anchor": { "type": "string", "minLength": 1, "description": "锚点原文：固定外貌描述，逐字进 prompt" },
+          "consistency_prompt": { "type": "string", "description": "一致性补充 prompt（三视图/服装/年龄）" },
+          "negative_prompt": { "type": "string" },
+          "reference_images_needed": { "type": "boolean", "description": "是否需要参考图" },
+          "reference_image_hint": { "type": "string", "description": "参考图挑选说明" }
+        }
+      }
+    },
+    "locations": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "visual_anchor", "consistency_prompt", "negative_prompt", "reference_images_needed"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^LOC_[A-Za-z0-9]+$" },
+          "visual_anchor": { "type": "string", "minLength": 1 },
+          "consistency_prompt": { "type": "string" },
+          "negative_prompt": { "type": "string" },
+          "reference_images_needed": { "type": "boolean" }
+        }
+      }
+    },
+    "props": {
+      "type": "array",
+      "description": "道具（可为空数组）",
+      "items": {
+        "type": "object",
+        "required": ["id", "visual_anchor", "consistency_prompt", "negative_prompt", "reference_images_needed"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^P[0-9]{2}$" },
+          "visual_anchor": { "type": "string", "minLength": 1 },
+          "consistency_prompt": { "type": "string" },
+          "negative_prompt": { "type": "string" },
+          "reference_images_needed": { "type": "boolean" }
+        }
+      }
+    },
+    "shot_asset_map": {
+      "type": "object",
+      "description": "镜头 → 该镜头用到的资产 ID 数组；键必须是 shotlist 里存在的 shot_id",
+      "additionalProperties": { "type": "array", "items": { "type": "string" } }
+    }
+  }
+}

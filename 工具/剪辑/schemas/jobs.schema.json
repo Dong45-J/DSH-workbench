@@ -1,0 +1,33 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "jobs.schema.json",
+  "title": "P4 生成 · jobs.json",
+  "description": "剪辑场景 P4 阶段产物：生成任务队列。只写任务 JSON，生成由宿主/平台跑；默认 priority=draft（低清先行），确认节奏后才 final。prompt 必含 asset_refs 中角色/场景资产的 visual_anchor 原文。",
+  "type": "object",
+  "required": ["jobs"],
+  "additionalProperties": true,
+  "properties": {
+    "jobs": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["job_id", "shot_id", "type", "asset_refs", "prompt", "negative", "aspect_ratio", "seed", "model", "reference_image", "priority", "status"],
+        "properties": {
+          "job_id": { "type": "string", "pattern": "^J_S[0-9]{2,3}(_[A-Za-z0-9]+)?$", "description": "如 J_S01_CH / J_S03_LOC" },
+          "shot_id": { "type": "string", "pattern": "^S[0-9]{2,3}$", "description": "必须存在于 shotlist.shots" },
+          "type": { "type": "string", "enum": ["image", "video", "audio"] },
+          "asset_refs": { "type": "array", "items": { "type": "string" }, "description": "资产 ID 列表（C01/LOC_L01/P01）" },
+          "prompt": { "type": "string", "minLength": 1, "description": "含 visual_anchor 原文的画面描述" },
+          "negative": { "type": "string" },
+          "aspect_ratio": { "type": "string", "description": "如 9:16" },
+          "seed": { "type": ["number", "string", "null"], "description": "固定种子，便于复现" },
+          "model": { "type": "string" },
+          "reference_image": { "type": "string", "description": "参考图路径；留空表示纯文生图" },
+          "priority": { "type": "string", "enum": ["draft", "final"] },
+          "status": { "type": "string", "enum": ["pending", "running", "done", "failed"], "description": "剪辑.mjs 不代跑，只记录状态" },
+          "output_path": { "type": "string", "description": "生成结果落盘路径（由平台回填）" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "timeline.schema.json",
+  "title": "P5 时间线 · timeline.json",
+  "description": "剪辑场景 P5 阶段产物：可执行时间线。tracks.video 的 source 指向实际片段（占位可用空文件路径），subtitle 是导出 srt 的唯一来源，audio 记 BGM。剪辑.mjs 导出只生成 ffmpeg 命令 + srt + EDL，不代跑。",
+  "type": "object",
+  "required": ["tracks", "render_settings"],
+  "additionalProperties": true,
+  "properties": {
+    "tracks": {
+      "type": "object",
+      "required": ["video", "subtitle"],
+      "additionalProperties": true,
+      "properties": {
+        "video": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["clip_id", "source_shot_id", "source", "start", "in", "out"],
+            "properties": {
+              "id": { "type": "string", "description": "片段 id，与 clip_id 相同（面板按 id 认段）" },
+          "clip_id": { "type": "string", "description": "如 V01" },
+              "source_shot_id": { "type": "string", "pattern": "^S[0-9]{2,3}$", "description": "必须存在于 shotlist" },
+              "source": { "type": "string", "description": "片段路径（相对项目目录或绝对路径；剪辑.mjs 先按项目目录解析，找不到再回退剪辑库根）" },
+              "start": { "type": "number", "minimum": 0, "description": "时间线上起始秒" },
+              "in": { "type": "number", "minimum": 0, "description": "源入点秒" },
+              "out": { "type": "number", "description": "源出点秒，必须 > in" }
+            }
+          }
+        },
+        "overlay": {
+          "type": "array",
+          "description": "叠加层（文字/贴纸），本期可为空",
+          "items": { "type": "object" }
+        },
+        "audio": {
+          "type": "array",
+          "description": "音轨（BGM/旁白）；source 为空表示无 BGM",
+          "items": {
+            "type": "object",
+            "required": ["clip_id"],
+            "properties": {
+              "id": { "type": "string", "description": "片段 id，与 clip_id 相同（面板按 id 认段）" },
+          "clip_id": { "type": "string" },
+              "source": { "type": "string" },
+              "start": { "type": "number" },
+              "volume": { "type": "number", "minimum": 0, "maximum": 1 }
+            }
+          }
+        },
+        "subtitle": {
+          "type": "array", "minItems": 1,
+          "description": "字幕条目；导出时直接生成 srt（时间用秒，剪辑.mjs 转 HH:MM:SS,mmm）",
+          "items": {
+            "type": "object",
+            "required": ["start", "end", "text"],
+            "properties": {
+              "start": { "type": "number", "minimum": 0 },
+              "end": { "type": "number" },
+              "text": { "type": "string", "minLength": 1 },
+              "shot_id": { "type": "string", "description": "来源镜头（可选）" }
+            }
+          }
+        }
+      }
+    },
+    "transitions": { "type": "array", "description": "转场（clip 间）；本期可为空", "items": { "type": "object" } },
+    "preview_notes": { "type": "string", "description": "预览说明（flow 画布/宿主看片时的备注）" },
+    "missing_assets": { "type": "array", "description": "缺失资产清单（如 BGM 未落盘）", "items": { "type": "string" } },
+    "render_settings": {
+      "type": "object",
+      "required": ["draft"],
+      "description": "低清先行：draft 必须存在；成片确认后再出 final",
+      "properties": {
+        "draft": { "type": "string", "description": "如 720p / crf28 / aac96k" },
+        "final": { "type": "string", "description": "如 1080p / crf18 / aac192k" },
+        "aspect_ratio": { "type": "string" },
+        "fps": { "type": "number" }
+      }
+    }
+  }
+}

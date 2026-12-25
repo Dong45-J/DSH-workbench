@@ -1,0 +1,196 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "story.schema.json",
+  "title": "P1 故事 · story.json",
+  "description": "剪辑场景 P1 阶段产物：结构化剧本。字段口径见 文档\\剪辑场景-工作流缺口-v1.md §二；由 工具\\剪辑\\剪辑.mjs 校验。",
+  "type": "object",
+  "required": [
+    "idea",
+    "candidates",
+    "chosen",
+    "script"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "idea": {
+      "type": "string",
+      "minLength": 1,
+      "description": "宿主原话，不加工（创作台入口）"
+    },
+    "candidates": {
+      "type": "array",
+      "minItems": 3,
+      "description": "3 个差异明显的候选方向（出方向 模板产出）",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "logline",
+          "type",
+          "conflict",
+          "hook"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "方向编号 1/2/3"
+          },
+          "logline": {
+            "type": "string",
+            "minLength": 1,
+            "description": "一句话梗概"
+          },
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "description": "类型，如 都市温情/悬疑"
+          },
+          "conflict": {
+            "type": "string",
+            "minLength": 1,
+            "description": "冲突点"
+          },
+          "hook": {
+            "type": "string",
+            "minLength": 1,
+            "description": "第一秒的钩子"
+          }
+        }
+      }
+    },
+    "chosen": {
+      "type": "integer",
+      "description": "选定方向的 id（必须在 candidates 里）"
+    },
+    "script": {
+      "type": "object",
+      "description": "剧本分段（出剧本 模板产出）；总时长应贴目标 ±1.5s",
+      "required": [
+        "sections"
+      ],
+      "properties": {
+        "sections": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "no",
+              "dur"
+            ],
+            "properties": {
+              "no": {
+                "type": "string",
+                "description": "段号 S1/S2…"
+              },
+              "action": {
+                "type": "string",
+                "description": "画面里发生什么"
+              },
+              "line": {
+                "type": "string",
+                "description": "台词或旁白（可与 action 二选一）"
+              },
+              "dur": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "description": "秒"
+              }
+            }
+          }
+        }
+      }
+    },
+    "logline": {
+      "type": "string",
+      "minLength": 1,
+      "description": "一句话故事（谁、在哪、遇什么、怎么变）"
+    },
+    "genre": {
+      "type": "string",
+      "minLength": 1,
+      "description": "类型，如 都市温情/科幻/悬疑"
+    },
+    "tone": {
+      "type": "string",
+      "minLength": 1,
+      "description": "调性，如 安静/暖/压迫"
+    },
+    "characters": {
+      "type": "array",
+      "minItems": 1,
+      "description": "角色（ID 从 C01 起；P3 资产卡必须与这里一一对应）",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^C[0-9]{2}$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "want": {
+            "type": "string"
+          },
+          "obstacle": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "plot_beats": {
+      "type": "array",
+      "minItems": 3,
+      "description": "节拍（ID 从 B01 起；P2 镜头的 beat_id 必须引用这里）",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "beat"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^B[0-9]{2}$"
+          },
+          "beat": {
+            "type": "string"
+          },
+          "duration_hint_sec": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "key_conflict": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ending": {
+      "type": "string",
+      "minLength": 1
+    },
+    "assumptions": {
+      "type": "array",
+      "description": "假设（缺信息时写死的前提，确认门要宿主看）",
+      "items": {
+        "type": "string"
+      }
+    },
+    "questions": {
+      "type": "array",
+      "description": "待宿主回答的问题",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
